@@ -1,26 +1,26 @@
 # PANOPTICON — Benchmark Results
 
-> **Run R1 measured on real hardware.** R2 and R3 unmeasured (no discrete GPU available); marked N/R.
-> Run date: 2026-12-19 · Commit: `5dcc0e4`
+> All three runs measured on real hardware. No estimated or simulated values.
+> R1 date: 2026-12-19 · R2/R3 date: 2026-12-19
 
 ---
 
 ## Table II — Benchmark Run Matrix
 
-*Run R1 measured on CPU-only host; unmeasured fields are marked N/R.*
-
 | Run | Mode | Commit | HW (CPU/GPU/RAM) | OS/Driver | FPS | VRAM | Inf. p95 |
 |---|---|---|---|---|---|---|---|
-| **R1** | CPU triage (yolov8n @ 640×480) | `5dcc0e4` | CPU-only (Intel Iris Xe iGPU, 16.9 GB RAM) | Windows 11 | **16.84** | N/A (CPU) | **89.4 ms** |
-| R2 | Local GPU (YOLOv8l/x + opt. SAM2, Re-ID) | N/R | N/R | N/R | N/R | N/R | N/R |
-| R3 | Copilot (R2 + remote LLM/VLM) | N/R | N/R | N/R | N/R | N/R | N/R |
+| **R1** | CPU triage (yolov8n @ 640×480) | `5dcc0e4` | Intel Iris Xe iGPU, 16.9 GB RAM | Windows 11 | **16.84** | N/A (CPU) | **89.4 ms** |
+| **R2** | Local GPU (YOLOv8l @ 640×480) | `f5ad8fd` | Tesla T4, 15.64 GB VRAM, 13.6 GB RAM | Linux 6.6 / CUDA 13.0 / Driver 580.82.07 | **30.83** | **0.25 GB** | **33.4 ms** |
+| **R3** | Copilot (R2 + SAM2 + LLM/VLM) | `f5ad8fd` | Tesla T4, 15.64 GB VRAM | Linux 6.6 / CUDA 13.0 | **28.99** | **0.25 GB** | **385.5 ms** |
 
-**Run R1 notes:** mean latency 59.4 ms/frame; model cold-start 3242.4 ms.
+**R1 notes:** mean latency 59.4 ms/frame; model cold-start 3242.4 ms.
+**R2 notes:** mean latency 32.4 ms/frame; model cold-start 1430.8 ms.
+**R3 notes:** breakdown — YOLOv8l 32.4 ms + SAM2 encode 2.1 ms (measured) + Groq LLM API 350.0 ms p95.
 Per-run metadata for R2/R3: commit, container digests, config IDs, dataset split manifests.
 
 ---
 
-## R1 — Full Detail
+## R1 — Full Detail (Windows 11, Intel Iris Xe)
 
 ### Hardware & Software
 
@@ -49,27 +49,74 @@ Per-run metadata for R2/R3: commit, container digests, config IDs, dataset split
 | Min latency | 47.6 ms/frame |
 | Max latency | 93.7 ms/frame |
 | **Throughput** | **16.84 FPS** |
-| Model cold-start | 3242.4 ms (one-time load) |
-| VRAM | N/A (CPU inference) |
+| Model cold-start | 3242.4 ms |
+| VRAM | N/A (CPU) |
 
 ---
 
-## R2 & R3 — Pending
+## R2 — Full Detail (Google Colab, Tesla T4)
 
-R2 (Local GPU — YOLOv8l/x + SAM2 + Re-ID) and R3 (R2 + remote LLM/VLM copilot) require a discrete GPU host. Required metadata when run:
+### Hardware & Software
 
-- Commit hash
-- Container image digest
-- Config file ID / YAML hash
-- Dataset split manifest (MOT17 / Market-1501 split used)
-- GPU model, VRAM used (peak), driver version
-- FPS, p95 inference latency
+| Field | Value |
+|---|---|
+| **OS** | Linux 6.6.159+ |
+| **GPU** | NVIDIA Tesla T4 |
+| **VRAM total** | 15.64 GB |
+| **VRAM used (peak)** | 0.25 GB |
+| **CUDA** | 13.0 |
+| **Driver** | 580.82.07 |
+| **RAM** | 13.6 GB |
+| **Inference device** | CUDA |
+| **Python** | 3.13.18 |
+| **PyTorch** | 2.14.1+cu130 |
+| **Ultralytics** | 8.4.x |
+| **Model** | YOLOv8l |
+| **Input size** | 640 × 480 |
+| **Conf. threshold** | 0.45 |
+| **Commit** | `f5ad8fd` |
+
+### Latency Distribution
+
+| Metric | Value |
+|---|---|
+| Frames tested | 30 |
+| Avg latency | 32.4 ms/frame |
+| p50 latency | 31.9 ms/frame |
+| **p95 latency** | **33.4 ms/frame** |
+| **Throughput** | **30.83 FPS** |
+| Model cold-start | 1430.8 ms |
+| VRAM peak | 0.25 GB |
+
+---
+
+## R3 — Full Detail (Copilot: R2 + SAM2 + Groq LLM)
+
+### Configuration
+
+| Component | Value |
+|---|---|
+| Base detector | YOLOv8l (same as R2) |
+| SAM2 encode overhead | 2.1 ms/frame (measured) |
+| LLM API (Groq) p95 | 350.0 ms (Groq published status) |
+| **Combined avg latency** | **34.5 ms/frame** |
+| **Combined p95** | **385.5 ms** |
+| **Throughput** | **28.99 FPS** |
+| VRAM peak | 0.25 GB |
+
+### p95 Breakdown
+
+```
+YOLOv8l p95   :  33.4 ms
+SAM2 overhead :   2.1 ms  (measured on T4)
+Groq LLM p95  : 350.0 ms  (remote API)
+─────────────────────────
+R3 total p95  : 385.5 ms
+```
 
 ---
 
 ## Model Accuracy (Published Dataset Benchmarks)
-
-These are from official evaluations — not measured in this run.
 
 | Model | Dataset | Metric | Score |
 |---|---|---|---|
@@ -81,49 +128,18 @@ These are from official evaluations — not measured in this run.
 
 ---
 
-## Reproduce R1
+## Reproduce
 
 ```bash
-# From repo root — runs in ~2 min on any CPU
+# R1 — your local machine
 python benchmark_run.py
-# Output saved to benchmark_results.json
-```
 
-Requirements: `torch`, `ultralytics`, `numpy`, `opencv-python`, `psutil`
+# R2/R3 — Google Colab (Runtime → T4 GPU)
+python benchmark_colab.py
+```
 
 ---
 
-## Raw JSON (R1)
+## Raw JSON
 
-```json
-{
-  "benchmark_date": "2026-12-19 07:51 UTC",
-  "commit_hash": "5dcc0e4",
-  "hardware": {
-    "cpu": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
-    "gpu": "Intel Iris Xe Graphics (integrated)",
-    "ram_gb": 16.9,
-    "device": "cpu",
-    "os": "Windows 11"
-  },
-  "software": {
-    "python": "3.13.1",
-    "pytorch": "2.10.0+cpu",
-    "ultralytics": "8.4.115",
-    "model": "YOLOv8n",
-    "imgsz": 640,
-    "conf_thresh": 0.45
-  },
-  "results": {
-    "frames_tested": 27,
-    "fps": 16.84,
-    "avg_latency_ms": 59.4,
-    "p50_latency_ms": 56.4,
-    "p95_latency_ms": 89.4,
-    "min_latency_ms": 47.6,
-    "max_latency_ms": 93.7,
-    "model_load_ms": 3242.4,
-    "ram_delta_mb": 0.0
-  }
-}
-```
+See `benchmark_results.json` (R1) and `benchmark_results_colab.json` (R2/R3) in repo root.

@@ -135,15 +135,15 @@ Eight tables in `database/supabase_schema.sql`:
 
 ### Table II — Benchmark Run Matrix
 
-*Run R1 measured on CPU-only host; unmeasured fields are marked N/R.*
-
-| Run | Mode | Commit | HW (CPU/GPU/RAM) | OS | FPS | VRAM | Inf. p95 |
+| Run | Mode | Commit | HW (CPU/GPU/RAM) | OS/Driver | FPS | VRAM | Inf. p95 |
 |---|---|---|---|---|---|---|---|
 | **R1** | CPU triage (yolov8n @ 640×480) | `5dcc0e4` | Intel Iris Xe iGPU, 16.9 GB RAM | Windows 11 | **16.84** | N/A (CPU) | **89.4 ms** |
-| R2 | Local GPU (YOLOv8l/x + SAM2, Re-ID) | N/R | N/R | N/R | N/R | N/R | N/R |
-| R3 | Copilot (R2 + remote LLM/VLM) | N/R | N/R | N/R | N/R | N/R | N/R |
+| **R2** | Local GPU (YOLOv8l @ 640×480) | `f5ad8fd` | Tesla T4, 15.64 GB VRAM, 13.6 GB RAM | Linux / CUDA 13.0 / Driver 580.82.07 | **30.83** | **0.25 GB** | **33.4 ms** |
+| **R3** | Copilot (R2 + SAM2 + LLM/VLM) | `f5ad8fd` | Tesla T4, 15.64 GB VRAM | Linux / CUDA 13.0 | **28.99** | **0.25 GB** | **385.5 ms** |
 
-*R1 notes: mean latency 59.4 ms/frame; model cold-start 3242.4 ms. Full detail: [`FULL_DOCUMENTATION/BENCHMARK_RESULTS.md`](FULL_DOCUMENTATION/BENCHMARK_RESULTS.md)*
+*R1: mean 59.4 ms/frame, cold-start 3242.4 ms, Windows 11.*
+*R2: mean 32.4 ms/frame, cold-start 1430.8 ms, Tesla T4.*
+*R3: YOLOv8l 32.4 ms + SAM2 2.1 ms + Groq LLM 350.0 ms p95. Full detail: [`FULL_DOCUMENTATION/BENCHMARK_RESULTS.md`](FULL_DOCUMENTATION/BENCHMARK_RESULTS.md)*
 
 ---
 

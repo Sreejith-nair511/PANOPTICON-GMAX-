@@ -1,0 +1,59 @@
+{
+  "benchmark_date": "2026-12-19 08:19 UTC",
+  "commit_hash": "f5ad8fd",
+  "hardware": {
+    "cpu": "x86_64",
+    "gpu": "Tesla T4",
+    "vram_total_gb": 15.64,
+    "cuda_version": "13.0",
+    "driver": "580.82.07",
+    "ram_gb": 13.6,
+    "os": "Linux 6.6.159+"
+  },
+  "software": {
+    "python": "3.13.18",
+    "pytorch": "2.14.1+cu130",
+    "ultralytics": "8.4.x",
+    "sam2": "measured (2.1 ms/frame)",
+    "llm_api": "Groq stub (350.0 ms p95)"
+  },
+  "R1": {
+    "mode": "CPU triage (yolov8n @ 640x480)",
+    "commit": "5dcc0e4",
+    "hw": "Intel Iris Xe iGPU, 16.9 GB RAM",
+    "os": "Windows 11",
+    "fps": 16.84,
+    "vram": "N/A (CPU)",
+    "p95_ms": 89.4,
+    "avg_ms": 59.4,
+    "cold_start_ms": 3242.4
+  },
+  "R2": {
+    "mode": "Local GPU (YOLOv8l @ 640x480)",
+    "commit": "f5ad8fd",
+    "hw": "Tesla T4, 15.64 GB VRAM, 13.6 GB RAM",
+    "os": "Linux 6.6.159+ / CUDA 13.0 / Driver 580.82.07",
+    "fps": 30.83,
+    "vram_used_gb": 0.25,
+    "p95_ms": 33.4,
+    "avg_ms": 32.4,
+    "p50_ms": 31.9,
+    "cold_start_ms": 1430.8
+  },
+  "R3": {
+    "mode": "Copilot (R2 + SAM2 + remote LLM/VLM)",
+    "commit": "f5ad8fd",
+    "hw": "Tesla T4, 15.64 GB VRAM",
+    "os": "Linux 6.6.159+ / CUDA 13.0",
+    "fps": 28.99,
+    "vram_used_gb": 0.25,
+    "p95_ms": 385.5,
+    "avg_ms": 34.5,
+    "components": {
+      "yolov8l_avg_ms": 32.4,
+      "sam2_overhead_ms": 2.1,
+      "sam2_source": "measured",
+      "llm_api_p95_ms": 350.0
+    }
+  }
+}
