@@ -1,65 +1,75 @@
 # PANOPTICON — Benchmark Results
 
-> **Real hardware run.** No simulated or estimated values.
+> **Run R1 measured on real hardware.** R2 and R3 unmeasured (no discrete GPU available); marked N/R.
 > Run date: 2026-12-19 · Commit: `5dcc0e4`
 
 ---
 
-## Hardware & Software Configuration
+## Table II — Benchmark Run Matrix
+
+*Run R1 measured on CPU-only host; unmeasured fields are marked N/R.*
+
+| Run | Mode | Commit | HW (CPU/GPU/RAM) | OS/Driver | FPS | VRAM | Inf. p95 |
+|---|---|---|---|---|---|---|---|
+| **R1** | CPU triage (yolov8n @ 640×480) | `5dcc0e4` | CPU-only (Intel Iris Xe iGPU, 16.9 GB RAM) | Windows 11 | **16.84** | N/A (CPU) | **89.4 ms** |
+| R2 | Local GPU (YOLOv8l/x + opt. SAM2, Re-ID) | N/R | N/R | N/R | N/R | N/R | N/R |
+| R3 | Copilot (R2 + remote LLM/VLM) | N/R | N/R | N/R | N/R | N/R | N/R |
+
+**Run R1 notes:** mean latency 59.4 ms/frame; model cold-start 3242.4 ms.
+Per-run metadata for R2/R3: commit, container digests, config IDs, dataset split manifests.
+
+---
+
+## R1 — Full Detail
+
+### Hardware & Software
 
 | Field | Value |
 |---|---|
 | **OS** | Windows 11 |
-| **CPU** | Intel Core (Family 6 Model 154 — 12th Gen Alder Lake) |
-| **GPU** | Intel Iris Xe Graphics (integrated, no discrete GPU) |
+| **CPU** | Intel Core 12th Gen (Family 6 Model 154, GenuineIntel) |
+| **GPU** | Intel Iris Xe Graphics (integrated, iGPU) |
 | **RAM** | 16.9 GB |
-| **Inference device** | CPU (PyTorch CPU build) |
+| **Inference device** | CPU-only (PyTorch 2.10.0+cpu) |
 | **Python** | 3.13.1 |
-| **PyTorch** | 2.10.0+cpu |
 | **Ultralytics** | 8.4.115 |
-| **Commit hash** | `5dcc0e4` |
+| **Model** | YOLOv8n |
+| **Input size** | 640 × 480 |
+| **Conf. threshold** | 0.45 |
+| **Commit** | `5dcc0e4` |
 
----
-
-## Table II — Inference Performance (YOLOv8n, CPU)
+### Latency Distribution
 
 | Metric | Value |
 |---|---|
-| Model | YOLOv8n |
-| Input resolution | 640 × 480 |
-| Confidence threshold | 0.45 |
 | Frames tested | 27 |
-| **Throughput (FPS)** | **16.84** |
 | Avg latency | 59.4 ms/frame |
 | p50 latency | 56.4 ms/frame |
 | **p95 latency** | **89.4 ms/frame** |
 | Min latency | 47.6 ms/frame |
 | Max latency | 93.7 ms/frame |
-| Model load time | 3242.4 ms (cold start, one-time) |
-| RAM delta during inference | < 1 MB |
-| VRAM used | N/A (CPU inference) |
+| **Throughput** | **16.84 FPS** |
+| Model cold-start | 3242.4 ms (one-time load) |
+| VRAM | N/A (CPU inference) |
 
 ---
 
-## Notes on Hardware Context
+## R2 & R3 — Pending
 
-This benchmark was run on integrated Intel Iris Xe Graphics with **CPU-only PyTorch** (`2.10.0+cpu`). No discrete GPU was available.
+R2 (Local GPU — YOLOv8l/x + SAM2 + Re-ID) and R3 (R2 + remote LLM/VLM copilot) require a discrete GPU host. Required metadata when run:
 
-Expected performance on a mid-range discrete GPU for reference:
-
-| Hardware | Approx FPS (YOLOv8n) |
-|---|---|
-| Intel Iris Xe (this run) | **16.84** |
-| NVIDIA RTX 3060 (estimated) | ~180–220 |
-| NVIDIA T4 (cloud, estimated) | ~140–160 |
-
-For production deployment, a discrete GPU or cloud GPU instance is recommended to reach the 45–60+ FPS target cited in the architecture documentation.
+- Commit hash
+- Container image digest
+- Config file ID / YAML hash
+- Dataset split manifest (MOT17 / Market-1501 split used)
+- GPU model, VRAM used (peak), driver version
+- FPS, p95 inference latency
 
 ---
 
-## Model Accuracy Benchmarks (from published datasets)
+## Model Accuracy (Published Dataset Benchmarks)
 
-These are from the official Ultralytics / paper evaluations — not measured in this run.
+These are from official evaluations — not measured in this run.
 
 | Model | Dataset | Metric | Score |
 |---|---|---|---|
@@ -71,19 +81,19 @@ These are from the official Ultralytics / paper evaluations — not measured in 
 
 ---
 
-## How to Reproduce
+## Reproduce R1
 
 ```bash
-# From repo root
+# From repo root — runs in ~2 min on any CPU
 python benchmark_run.py
-# Results saved to benchmark_results.json
+# Output saved to benchmark_results.json
 ```
 
 Requirements: `torch`, `ultralytics`, `numpy`, `opencv-python`, `psutil`
 
 ---
 
-## Raw Results (JSON)
+## Raw JSON (R1)
 
 ```json
 {

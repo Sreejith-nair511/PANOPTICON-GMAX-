@@ -133,22 +133,17 @@ Eight tables in `database/supabase_schema.sql`:
 | FastReID | Market-1501 | Rank-1 | 92.45% |
 | FastReID | Market-1501 | mAP | 89.67% |
 
-### Runtime Benchmark (real hardware run — commit `5dcc0e4`)
+### Table II — Benchmark Run Matrix
 
-| Metric | Value |
-|---|---|
-| Hardware | Intel Iris Xe Graphics (integrated), 16.9 GB RAM |
-| OS | Windows 11 |
-| Inference device | CPU (no discrete GPU) |
-| Model | YOLOv8n @ 640×480, conf 0.45 |
-| **Throughput** | **16.84 FPS** |
-| Avg latency | 59.4 ms/frame |
-| **p95 latency** | **89.4 ms/frame** |
-| Model cold-start | 3242.4 ms (one-time load) |
-| VRAM | N/A (CPU inference) |
+*Run R1 measured on CPU-only host; unmeasured fields are marked N/R.*
 
-> Full results with raw JSON: [`FULL_DOCUMENTATION/BENCHMARK_RESULTS.md`](FULL_DOCUMENTATION/BENCHMARK_RESULTS.md)  
-> Reproducible via `python benchmark_run.py` from repo root.
+| Run | Mode | Commit | HW (CPU/GPU/RAM) | OS | FPS | VRAM | Inf. p95 |
+|---|---|---|---|---|---|---|---|
+| **R1** | CPU triage (yolov8n @ 640×480) | `5dcc0e4` | Intel Iris Xe iGPU, 16.9 GB RAM | Windows 11 | **16.84** | N/A (CPU) | **89.4 ms** |
+| R2 | Local GPU (YOLOv8l/x + SAM2, Re-ID) | N/R | N/R | N/R | N/R | N/R | N/R |
+| R3 | Copilot (R2 + remote LLM/VLM) | N/R | N/R | N/R | N/R | N/R | N/R |
+
+*R1 notes: mean latency 59.4 ms/frame; model cold-start 3242.4 ms. Full detail: [`FULL_DOCUMENTATION/BENCHMARK_RESULTS.md`](FULL_DOCUMENTATION/BENCHMARK_RESULTS.md)*
 
 ---
 
