@@ -1,0 +1,30 @@
+{
+  "benchmark_date": "2026-12-19 07:51 UTC",
+  "commit_hash": "5dcc0e4",
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "gpu": "Intel Iris Xe Graphics (integrated)",
+    "ram_gb": 16.9,
+    "device": "cpu",
+    "os": "Windows 11"
+  },
+  "software": {
+    "python": "3.13.1",
+    "pytorch": "2.10.0+cpu",
+    "ultralytics": "8.4.115",
+    "model": "YOLOv8n",
+    "imgsz": 640,
+    "conf_thresh": 0.45
+  },
+  "results": {
+    "frames_tested": 27,
+    "fps": 16.84,
+    "avg_latency_ms": 59.4,
+    "p50_latency_ms": 56.4,
+    "p95_latency_ms": 89.4,
+    "min_latency_ms": 47.6,
+    "max_latency_ms": 93.7,
+    "model_load_ms": 3242.4,
+    "ram_delta_mb": 0.0
+  }
+}

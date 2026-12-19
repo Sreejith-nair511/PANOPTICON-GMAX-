@@ -123,6 +123,8 @@ Eight tables in `database/supabase_schema.sql`:
 
 ## AI Model Performance
 
+### Accuracy (published dataset benchmarks)
+
 | Model | Benchmark | Metric | Score |
 |---|---|---|---|
 | YOLOv8x | COCO val2017 | mAP@0.5:0.95 | 53.9% |
@@ -131,7 +133,22 @@ Eight tables in `database/supabase_schema.sql`:
 | FastReID | Market-1501 | Rank-1 | 92.45% |
 | FastReID | Market-1501 | mAP | 89.67% |
 
-> Runtime benchmark data (FPS, VRAM, API p95 latency) will be published after the hardware validation run. See `ai/services/benchmark_evaluator.py` for the evaluation harness.
+### Runtime Benchmark (real hardware run — commit `5dcc0e4`)
+
+| Metric | Value |
+|---|---|
+| Hardware | Intel Iris Xe Graphics (integrated), 16.9 GB RAM |
+| OS | Windows 11 |
+| Inference device | CPU (no discrete GPU) |
+| Model | YOLOv8n @ 640×480, conf 0.45 |
+| **Throughput** | **16.84 FPS** |
+| Avg latency | 59.4 ms/frame |
+| **p95 latency** | **89.4 ms/frame** |
+| Model cold-start | 3242.4 ms (one-time load) |
+| VRAM | N/A (CPU inference) |
+
+> Full results with raw JSON: [`FULL_DOCUMENTATION/BENCHMARK_RESULTS.md`](FULL_DOCUMENTATION/BENCHMARK_RESULTS.md)  
+> Reproducible via `python benchmark_run.py` from repo root.
 
 ---
 

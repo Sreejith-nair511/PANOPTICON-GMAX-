@@ -53,9 +53,10 @@ desktop.ini
 
 # Storage / uploads
 backend/storage/
-ai/models/*.pt
-ai/models/*.pth
-ai/models/*.bin
+# Model weights (auto-downloaded)
+yolov8n.pt
+yolov8l.pt
+yolov8x.pt
 
 # Test coverage
 coverage/
